@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 入門互動教室</title>
+<style>
+  :root{
+    --bg:#0f1222; --card:#1a1f36; --card2:#222848; --accent:#6c8cff; --accent2:#9b6cff;
+    --text:#e8eaf6; --muted:#9aa3c7; --good:#4ade80; --bad:#f87171; --gold:#fbbf24;
+    --border:#353d6b; --line:#3a4275; --soft:#cdd3ee; --tagbg:#2c3563; --link:#aab6ff;
+    --navbg:rgba(15,18,34,.95); --navline:#2a3055; --headg1:#1a1f4d; --headg2:#2d1b5e;
+    --backg1:#27306b; --backg2:#3b2a6b; --backtext:#d7dcf5; --scag1:#2c3a8a; --scag2:#4a2c8a;
+    --okbg:#14532d; --badbg:#5b1d1d; --xbg:#272f5c; --footer:#5b6494;
+  }
+  body.light{
+    --bg:#f3f5fb; --card:#ffffff; --card2:#eaeefb; --accent:#4a6cf0; --accent2:#8a4af0;
+    --text:#1e2440; --muted:#5b6488; --good:#15803d; --bad:#dc2626; --gold:#b45309;
+    --border:#cdd4ee; --line:#b9c2e6; --soft:#3a4263; --tagbg:#dde4fb; --link:#3d5bd9;
+    --navbg:rgba(243,245,251,.95); --navline:#dde2f2; --headg1:#dfe6ff; --headg2:#ecdfff;
+    --backg1:#dce4ff; --backg2:#eadcff; --backtext:#2a3158; --scag1:#d6dfff; --scag2:#e6d6ff;
+    --okbg:#bbf7d0; --badbg:#fecaca; --xbg:#e3e9fc; --footer:#9aa3c7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif}
+  body{background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s}
+  header{text-align:center;padding:36px 16px 20px;background:linear-gradient(135deg,var(--headg1),var(--headg2))}
+  header h1{font-size:2rem;background:linear-gradient(90deg,#6c8cff,#c06cff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  header p{color:var(--muted);margin-top:8px}
+  nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:16px;position:sticky;top:0;background:var(--navbg);backdrop-filter:blur(6px);z-index:10;border-bottom:1px solid var(--navline)}
+  nav button{padding:10px 18px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--text);cursor:pointer;font-size:.95rem;transition:.2s}
+  nav button:hover{border-color:var(--accent)}
+  nav button.active{background:linear-gradient(90deg,var(--accent),var(--accent2));border-color:transparent;font-weight:bold;color:#fff}
+  main{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+  section{display:none;animation:fade .35s}
+  section.show{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  h2{margin-bottom:6px}
+  .sub{color:var(--muted);margin-bottom:20px}
+  /* intro flip cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .flip{perspective:900px;height:190px;cursor:pointer}
+  .flip-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+  .flip.flipped .flip-inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+  .face.front{background:var(--card);border:1px solid var(--border)}
+  .face.front .emoji{font-size:2.2rem;margin-bottom:10px}
+  .face.back{background:linear-gradient(135deg,var(--backg1),var(--backg2));transform:rotateY(180deg);font-size:.88rem;line-height:1.55;color:var(--backtext)}
+  .hint{color:var(--muted);font-size:.8rem;margin-top:8px}
+  /* timeline */
+  .tl{position:relative;margin-left:14px;border-left:3px solid var(--line);padding-left:22px}
+  .tl-item{margin-bottom:14px;position:relative}
+  .tl-item::before{content:"";position:absolute;left:-31px;top:8px;width:13px;height:13px;border-radius:50%;background:var(--accent);border:3px solid var(--bg)}
+  .tl-head{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 16px;cursor:pointer;display:flex;gap:12px;align-items:center;transition:.2s}
+  .tl-head:hover{border-color:var(--accent)}
+  .tl-year{color:var(--gold);font-weight:bold;min-width:58px}
+  .tl-body{display:none;background:var(--card2);border-radius:0 0 10px 10px;padding:12px 16px;color:var(--soft);font-size:.92rem;line-height:1.6}
+  .tl-item.open .tl-body{display:block}
+  .tl-item.open .tl-head{border-radius:10px 10px 0 0;border-color:var(--accent)}
+  /* tool cards */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .filters button{padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer}
+  .filters button.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:bold}
+  .tool{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;transition:.2s}
+  .tool:hover{transform:translateY(-3px);border-color:var(--accent)}
+  .tool h3{display:flex;align-items:center;gap:8px;font-size:1.05rem}
+  .tool .maker{color:var(--muted);font-size:.78rem;margin:4px 0 8px}
+  .tool .desc{font-size:.88rem;line-height:1.55;color:var(--soft)}
+  .tag{display:inline-block;font-size:.72rem;padding:2px 10px;border-radius:999px;background:var(--tagbg);color:var(--link);margin-top:10px}
+  /* recommender */
+  .scen{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}
+  .scen button{padding:16px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:.95rem;transition:.2s}
+  .scen button:hover{border-color:var(--accent)}
+  .scen button.active{background:linear-gradient(135deg,var(--scag1),var(--scag2));border-color:var(--accent);font-weight:bold}
+  .reco{background:var(--card2);border-radius:14px;padding:20px;display:none}
+  .reco.show{display:block;animation:fade .3s}
+  .reco h3{color:var(--gold);margin-bottom:10px}
+  .reco-item{padding:10px 0;border-bottom:1px dashed var(--line);font-size:.92rem;line-height:1.6}
+  .reco-item:last-child{border:none}
+  .reco-item b{color:var(--link)}
+  /* quiz */
+  .quiz-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px}
+  .qnum{color:var(--muted);font-size:.85rem;margin-bottom:8px}
+  .qtext{font-size:1.1rem;margin-bottom:16px;line-height:1.5}
+  .opts{display:grid;gap:10px}
+  .opts button{text-align:left;padding:13px 16px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);cursor:pointer;font-size:.95rem;transition:.15s}
+  .opts button:hover:not(:disabled){border-color:var(--accent)}
+  .opts button.correct{background:var(--okbg);border-color:var(--good)}
+  .opts button.wrong{background:var(--badbg);border-color:var(--bad)}
+  .explain{margin-top:14px;padding:12px;border-radius:10px;background:var(--xbg);font-size:.88rem;line-height:1.6;display:none}
+  .qbtn{margin-top:16px;padding:10px 24px;border:none;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;font-weight:bold;cursor:pointer;display:none}
+  .bar{height:8px;background:var(--navline);border-radius:99px;margin-bottom:18px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+  .result{text-align:center;padding:20px}
+  .result .score{font-size:3rem;font-weight:bold;color:var(--gold)}
+  footer{text-align:center;color:var(--footer);font-size:.8rem;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🤖 AI 入門互動教室</h1>
+  <p>認識人工智慧 × 探索 AI 工具 × 找到適合你的應用</p>
+</header>
+
+<nav id="nav">
+  <button data-s="intro" class="active">💡 什麼是 AI</button>
+  <button data-s="timeline">📜 發展時間軸</button>
+  <button data-s="tools">🧰 AI 工具圖鑑</button>
+  <button data-s="reco">🎯 情境推薦器</button>
+  <button data-s="quiz">📝 知識小測驗</button>
+  <button id="themeBtn" title="切換深淺色" style="margin-left:6px">🌙 深色</button>
+</nav>
+
+<main>
+<!-- ============ 1. 什麼是 AI ============ -->
+<section id="intro" class="show">
+  <h2>什麼是 AI？</h2>
+  <p class="sub">點擊卡片翻面，認識五個核心概念 👇</p>
+  <div class="grid" id="introCards"></div>
+  <div style="margin-top:26px;background:var(--card2);border-radius:14px;padding:20px;line-height:1.8;font-size:.94rem">
+    <b style="color:var(--gold)">一句話總結：</b>AI（人工智慧）是讓電腦從大量資料中「學習規律」，進而能理解、推理、創作的技術。
+    現在最熱門的「生成式 AI」就像一位讀過全世界書籍的助理——你用日常語言下指令，它就能幫你寫文章、畫圖、做簡報、寫程式。
+    它不會取代你，但<b style="color:var(--link)">會用 AI 的人，將取代不會用的人</b>。
+  </div>
+</section>
+
+<!-- ============ 2. 時間軸 ============ -->
+<section id="timeline">
+  <h2>AI 發展時間軸</h2>
+  <p class="sub">點擊任一年代展開故事 👇</p>
+  <div class="tl" id="tlList"></div>
+</section>
+
+<!-- ============ 3. 工具圖鑑 ============ -->
+<section id="tools">
+  <h2>AI 工具圖鑑</h2>
+  <p class="sub">市面上主流 AI 工具一覽，點選分類篩選 👇</p>
+  <div class="filters" id="toolFilters"></div>
+  <div class="grid" id="toolGrid"></div>
+</section>
+
+<!-- ============ 4. 情境推薦器 ============ -->
+<section id="reco">
+  <h2>情境推薦器</h2>
+  <p class="sub">你今天想完成什麼工作？點選看看該用哪個 AI 👇</p>
+  <div class="scen" id="scenBtns"></div>
+  <div class="reco" id="recoBox"></div>
+</section>
+
+<!-- ============ 5. 小測驗 ============ -->
+<section id="quiz">
+  <h2>AI 知識小測驗</h2>
+  <p class="sub">共 8 題，測測你對 AI 的了解程度！</p>
+  <div class="bar"><i id="qbar" style="width:0%"></i></div>
+  <div class="quiz-box" id="quizBox"></div>
+</section>
+</main>
+
+<footer>AI 入門互動教室 · 內部培訓教材 · 2026</footer>
+
+<script>
+/* ---------- 分頁切換 ---------- */
+document.getElementById('nav').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||!b.dataset.s)return;
+  document.querySelectorAll('nav button[data-s]').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('section').forEach(x=>x.classList.remove('show'));
+  b.classList.add('active');
+  document.getElementById(b.dataset.s).classList.add('show');
+});
+
+/* ---------- 深淺色切換 ---------- */
+const themeBtn=document.getElementById('themeBtn');
+function setTheme(light){
+  document.body.classList.toggle('light',light);
+  themeBtn.textContent=light?'☀️ 淺色':'🌙 深色';
+  try{localStorage.setItem('aiTheme',light?'light':'dark')}catch(e){}
+}
+themeBtn.addEventListener('click',()=>setTheme(!document.body.classList.contains('light')));
+try{setTheme(localStorage.getItem('aiTheme')==='light')}catch(e){}
+
+/* ---------- 1. 概念翻牌 ---------- */
+const concepts=[
+ {e:"🧠",t:"人工智慧 AI",d:"讓電腦模擬人類智慧的技術總稱：能理解語言、辨識影像、做判斷。就像教電腦「思考」。"},
+ {e:"📚",t:"機器學習 ML",d:"不寫死規則，而是餵大量資料讓電腦自己找規律。就像人看多了範例自然會舉一反三。"},
+ {e:"🕸️",t:"深度學習",d:"模仿人腦神經元結構的「神經網路」，層數越深能學的特徵越複雜，是現代 AI 突破的關鍵。"},
+ {e:"✨",t:"生成式 AI",d:"不只會「辨識」，還會「創作」——寫文章、畫圖、作曲、生成影片。ChatGPT、Midjourney 都屬於此類。"},
+ {e:"💬",t:"大型語言模型 LLM",d:"讀過海量文字的超大 AI 模型，靠「預測下一個字」學會理解與回應人類語言，是 AI 助理的核心。"}
+];
+document.getElementById('introCards').innerHTML=concepts.map(c=>`
+ <div class="flip" onclick="this.classList.toggle('flipped')">
+  <div class="flip-inner">
+   <div class="face front"><div class="emoji">${c.e}</div><b>${c.t}</b><div class="hint">點我翻面</div></div>
+   <div class="face back">${c.d}</div>
+  </div>
+ </div>`).join('');
+
+/* ---------- 2. 時間軸 ---------- */
+const timeline=[
+ {y:"1950",t:"圖靈測試誕生",d:"電腦科學之父圖靈提出：「如果機器的對話讓人分不出是人是機器，就算有智慧。」AI 的思想起點。"},
+ {y:"1956",t:"「人工智慧」正式命名",d:"美國達特茅斯會議上，科學家首次提出 Artificial Intelligence 一詞，AI 成為正式研究領域。"},
+ {y:"1997",t:"深藍擊敗西洋棋世界冠軍",d:"IBM 超級電腦「深藍」打敗棋王卡斯帕洛夫，機器首次在智力競賽中勝過人類頂尖高手。"},
+ {y:"2011",t:"Siri 登場",d:"Apple 將語音助理放進 iPhone，AI 第一次走進大眾的口袋。"},
+ {y:"2016",t:"AlphaGo 戰勝李世乭",d:"Google DeepMind 的 AlphaGo 以 4:1 擊敗圍棋九段李世乭，深度學習震撼全世界。"},
+ {y:"2017",t:"Transformer 架構問世",d:"Google 發表論文《Attention Is All You Need》，這個架構成為日後所有大型語言模型（GPT、Claude、Gemini）的基礎。"},
+ {y:"2022",t:"ChatGPT 引爆生成式 AI",d:"OpenAI 推出 ChatGPT，兩個月內用戶破億，史上成長最快的應用，全民 AI 時代正式開始。"},
+ {y:"2023-24",t:"百花齊放：多模態與工具大爆發",d:"GPT-4、Claude、Gemini 相繼登場；AI 能看圖、聽聲音、生成影片（Sora、Runway），各行各業開始導入。"},
+ {y:"2025-26",t:"AI Agent 時代",d:"AI 從「聊天問答」進化成「代理執行」——能自己操作電腦、查資料、寫程式、完成多步驟任務，成為真正的數位同事。"}
+];
+document.getElementById('tlList').innerHTML=timeline.map(t=>`
+ <div class="tl-item">
+  <div class="tl-head" onclick="this.parentElement.classList.toggle('open')">
+   <span class="tl-year">${t.y}</span><b>${t.t}</b>
+  </div>
+  <div class="tl-body">${t.d}</div>
+ </div>`).join('');
+
+/* ---------- 3. 工具圖鑑 ---------- */
+const tools=[
+ {c:"chat",e:"💬",n:"ChatGPT",m:"OpenAI",d:"最多人用的全能型 AI 助理：寫作、翻譯、分析、寫程式、生成圖片樣樣行，生態系最成熟。"},
+ {c:"chat",e:"💬",n:"Claude",m:"Anthropic",d:"以長文處理與文筆細膩著稱，擅長深度分析、寫作與程式開發，企業與開發者愛用。"},
+ {c:"chat",e:"💬",n:"Gemini",m:"Google",d:"深度整合 Gmail、Google 文件、試算表等 Google 全家桶，已在用 Google 服務的人最方便。"},
+ {c:"chat",e:"💬",n:"Microsoft Copilot",m:"Microsoft",d:"內建在 Windows 與 Office：Word 幫你寫、Excel 幫你算、PowerPoint 幫你做簡報。"},
+ {c:"chat",e:"🔍",n:"Perplexity",m:"Perplexity AI",d:"AI 搜尋引擎：即時上網查資料並附上來源，做研究、查證資訊的好幫手。"},
+ {c:"img",e:"🎨",n:"Midjourney",m:"Midjourney",d:"藝術感最強的 AI 繪圖工具，擅長寫實攝影、概念美術與電影級畫面。"},
+ {c:"img",e:"🎨",n:"DALL·E / GPT 圖像",m:"OpenAI",d:"整合在 ChatGPT 內，用聊天就能畫圖、改圖，入門最簡單。"},
+ {c:"img",e:"🎨",n:"Stable Diffusion",m:"Stability AI",d:"開源繪圖模型，可在自己電腦上跑、自由客製，開發者社群最活躍。"},
+ {c:"img",e:"🎨",n:"Adobe Firefly",m:"Adobe",d:"整合在 Photoshop 等軟體中，訓練資料有授權、商用版權較安心，設計師首選。"},
+ {c:"img",e:"🖼️",n:"Canva AI",m:"Canva",d:"設計小白救星：AI 生圖、去背、魔法排版，做海報、社群貼文又快又美。"},
+ {c:"av",e:"🎬",n:"Sora",m:"OpenAI",d:"文字生成影片的代表作：輸入一段描述就能產出逼真短片。"},
+ {c:"av",e:"🎬",n:"Runway",m:"Runway",d:"專業級 AI 影片工具：生成、去背、特效、風格轉換，廣告與影視業常用。"},
+ {c:"av",e:"🎬",n:"Google Veo",m:"Google",d:"高品質影音同步生成，畫面與聲音一次到位。"},
+ {c:"av",e:"🎵",n:"Suno",m:"Suno",d:"一句話生成完整歌曲：作詞、作曲、人聲一次完成，多種曲風任你選。"},
+ {c:"av",e:"🎙️",n:"ElevenLabs",m:"ElevenLabs",d:"最自然的 AI 語音合成與配音，支援多語言，可複製聲音做旁白。"},
+ {c:"work",e:"📊",n:"Gamma",m:"Gamma",d:"輸入主題自動生成整份精美簡報，再用聊天方式修改，做投影片超省時。"},
+ {c:"work",e:"📝",n:"Notion AI",m:"Notion",d:"筆記軟體內建 AI：摘要會議紀錄、整理文件、自動撰寫草稿。"},
+ {c:"work",e:"🗣️",n:"會議 AI（Otter / Fireflies）",m:"Otter.ai 等",d:"自動把會議錄音轉成逐字稿、整理重點與待辦事項。"},
+ {c:"code",e:"👨‍💻",n:"GitHub Copilot",m:"GitHub / Microsoft",d:"寫程式時的 AI 自動補全與建議，全球最多開發者使用的程式助手。"},
+ {c:"code",e:"👨‍💻",n:"Claude Code",m:"Anthropic",d:"終端機裡的 AI 工程師：直接交辦任務，它會自己讀程式碼、修改、測試。"},
+ {c:"code",e:"👨‍💻",n:"Cursor",m:"Anysphere",d:"AI 原生的程式編輯器，用對話方式寫整個專案，新創團隊熱門選擇。"}
+];
+const cats=[["all","全部"],["chat","💬 對話助理"],["img","🎨 繪圖設計"],["av","🎬 影音音樂"],["work","📊 辦公生產力"],["code","👨‍💻 程式開發"]];
+const catName=Object.fromEntries(cats);
+const fEl=document.getElementById('toolFilters');
+fEl.innerHTML=cats.map(([k,v],i)=>`<button data-c="${k}" class="${i==0?'active':''}">${v}</button>`).join('');
+function renderTools(c){
+  document.getElementById('toolGrid').innerHTML=tools.filter(t=>c==='all'||t.c===c).map(t=>`
+   <div class="tool"><h3>${t.e} ${t.n}</h3><div class="maker">${t.m}</div>
+   <div class="desc">${t.d}</div><span class="tag">${catName[t.c].replace(/^[^ ]+ /,'')}</span></div>`).join('');
+}
+fEl.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  fEl.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); renderTools(b.dataset.c);
+});
+renderTools('all');
+
+/* ---------- 4. 情境推薦器 ---------- */
+const scens=[
+ {t:"✍️ 寫報告 / Email",r:[["ChatGPT / Claude","給它重點，它幫你寫出完整草稿，還能調整語氣（正式、親切、簡潔）。"],["Microsoft Copilot","直接在 Word / Outlook 裡生成與潤飾，不用切換視窗。"]],tip:"訣竅：先給背景＋對象＋目的，AI 寫得越準。"},
+ {t:"📊 做簡報",r:[["Gamma","輸入主題 10 秒生成整份簡報，再逐頁微調。"],["Copilot in PowerPoint","用現有 Word 文件一鍵變投影片。"],["Canva AI","需要美感設計與圖片素材時最方便。"]],tip:"訣竅：先請 ChatGPT 整理大綱，再丟給簡報工具。"},
+ {t:"🎨 畫圖 / 設計素材",r:[["Midjourney","要藝術感、高質感視覺時的首選。"],["ChatGPT 生圖","入門最簡單，用聊天就能畫＋改。"],["Adobe Firefly / Canva","商用版權較安心，適合行銷素材。"]],tip:"訣竅：描述主體＋風格＋光線＋構圖，效果差很多。"},
+ {t:"🎬 製作影片 / 配音",r:[["Runway / Sora / Veo","文字直接生成影片片段。"],["ElevenLabs","生成自然的旁白配音。"],["Suno","幫影片配一首原創背景音樂。"]],tip:"訣竅：AI 影片適合短素材，長片仍需人工剪輯串接。"},
+ {t:"🔍 查資料 / 做研究",r:[["Perplexity","即時搜尋＋附來源連結，查證最方便。"],["ChatGPT / Gemini","開啟搜尋功能後也能查即時資訊並整理成報告。"]],tip:"訣竅：重要數據務必點開來源驗證，AI 可能會「一本正經地胡說」。"},
+ {t:"👨‍💻 寫程式 / 自動化",r:[["GitHub Copilot / Cursor","寫程式時即時補全與除錯。"],["Claude Code","交辦整個任務讓 AI 自己完成。"],["ChatGPT","寫小工具、Excel 巨集、試算表公式都行。"]],tip:"訣竅：不會寫程式也能用——直接用中文描述你要的功能。"},
+ {t:"🗣️ 會議記錄 / 摘要",r:[["Otter / Fireflies","錄音自動轉逐字稿＋重點摘要。"],["Claude / ChatGPT","貼上逐字稿，整理成決議與待辦清單。"]],tip:"訣竅：請 AI 用「決議／待辦／負責人」格式輸出最實用。"},
+ {t:"🌐 翻譯 / 多語溝通",r:[["ChatGPT / Claude / Gemini","翻譯品質遠勝傳統工具，還能指定語氣與專業領域。"],["DeepL","專注翻譯的老牌 AI 工具。"]],tip:"訣竅：告訴 AI 文件用途（合約？行銷文案？），譯文會更道地。"}
+];
+const sEl=document.getElementById('scenBtns');
+sEl.innerHTML=scens.map((s,i)=>`<button data-i="${i}">${s.t}</button>`).join('');
+sEl.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  sEl.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  const s=scens[+b.dataset.i];
+  const box=document.getElementById('recoBox');
+  box.className='reco show';
+  box.innerHTML=`<h3>${s.t} — 推薦工具</h3>`+
+    s.r.map(([n,d])=>`<div class="reco-item"><b>${n}</b>：${d}</div>`).join('')+
+    `<div style="margin-top:12px;font-size:.85rem;color:var(--gold)">💡 ${s.tip}</div>`;
+});
+
+/* ---------- 5. 小測驗 ---------- */
+const quiz=[
+ {q:"「生成式 AI」最大的特點是什麼？",o:["只能辨識圖片","能創作新內容（文字、圖片、影片）","只能下棋","只能算數學"],a:1,x:"生成式 AI 不只辨識，還能「創造」全新的內容，這是它與傳統 AI 最大的不同。"},
+ {q:"ChatGPT 是哪家公司開發的？",o:["Google","Microsoft","OpenAI","Apple"],a:2,x:"ChatGPT 由 OpenAI 開發，2022 年底推出後兩個月用戶破億。"},
+ {q:"想生成一張高質感的藝術風格圖片，哪個工具最合適？",o:["Excel","Midjourney","Otter","GitHub Copilot"],a:1,x:"Midjourney 是目前藝術表現力最強的 AI 繪圖工具之一。"},
+ {q:"大型語言模型（LLM）學會說話的核心原理是？",o:["背下所有問答","工程師寫好每句回答","預測下一個字","隨機產生文字"],a:2,x:"LLM 透過讀海量文字，學會「預測下一個字」，進而能流暢地理解與生成語言。"},
+ {q:"2016 年擊敗圍棋世界冠軍李世乭的 AI 是？",o:["深藍","Siri","AlphaGo","ChatGPT"],a:2,x:"Google DeepMind 的 AlphaGo 以 4:1 獲勝，是深度學習的里程碑。"},
+ {q:"AI 給的資訊有時會「一本正經地胡說八道」，這現象叫？",o:["幻覺（Hallucination）","當機","病毒","過熱"],a:0,x:"AI 幻覺指模型自信地產生錯誤資訊，所以重要內容一定要查證來源。"},
+ {q:"想把開會錄音自動變成逐字稿與重點摘要，該用哪類工具？",o:["AI 繪圖工具","會議 AI（如 Otter）","AI 作曲工具","遊戲外掛"],a:1,x:"Otter、Fireflies 這類會議 AI 能轉逐字稿、抓重點、列待辦。"},
+ {q:"使用 AI 處理公司資料時，最重要的注意事項是？",o:["字打越多越好","避免把機密資料貼進未經核准的 AI 工具","半夜使用比較快","先付費才準確"],a:1,x:"輸入公開 AI 服務的內容可能被用於訓練或外洩，機密資料務必遵守公司資安規範。"}
+];
+let qi=0,score=0;
+const qBox=document.getElementById('quizBox');
+function showQ(){
+  document.getElementById('qbar').style.width=(qi/quiz.length*100)+'%';
+  if(qi>=quiz.length){
+    const pct=Math.round(score/quiz.length*100);
+    const msg=pct>=88?"🏆 AI 達人！可以當公司的 AI 推廣大使了":pct>=60?"👍 不錯喔！再逛逛工具圖鑑就更強了":"💪 沒關係，回去看看前面的單元再挑戰一次！";
+    qBox.innerHTML=`<div class="result"><div>你的得分</div><div class="score">${score} / ${quiz.length}</div>
+      <p style="margin:12px 0">${msg}</p>
+      <button class="qbtn" style="display:inline-block" onclick="qi=0;score=0;showQ()">🔄 再玩一次</button></div>`;
+    document.getElementById('qbar').style.width='100%';
+    return;
+  }
+  const q=quiz[qi];
+  qBox.innerHTML=`<div class="qnum">第 ${qi+1} / ${quiz.length} 題</div>
+   <div class="qtext">${q.q}</div>
+   <div class="opts">${q.o.map((o,i)=>`<button onclick="pick(this,${i})">${o}</button>`).join('')}</div>
+   <div class="explain" id="qx">${q.x}</div>
+   <button class="qbtn" id="qnext" onclick="qi++;showQ()">下一題 →</button>`;
+}
+function pick(btn,i){
+  const q=quiz[qi];
+  document.querySelectorAll('.opts button').forEach((b,j)=>{
+    b.disabled=true;
+    if(j===q.a)b.classList.add('correct');
+  });
+  if(i===q.a){score++;}else{btn.classList.add('wrong');}
+  document.getElementById('qx').style.display='block';
+  document.getElementById('qnext').style.display='inline-block';
+}
+showQ();
+</script>
+</body>
+</html>
